@@ -1,0 +1,169 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─────────────────────────────────────────────────────────────────────
+   Art Deco — Design Tokens
+   Single source of truth. Tailwind config aliases reference these.
+   ───────────────────────────────────────────────────────────────────── */
+:root {
+  /* Color palette */
+  --color-obsidian:    #0A0A0A;
+  --color-charcoal:    #141414;
+  --color-cream:       #F2F0E4;
+  --color-gold:        #D4AF37;
+  --color-gold-light:  #F2E8C4;
+  --color-gold-dark:   #A8862C;
+  --color-midnight:    #1E3D59;
+  --color-pewter:      #888888;
+
+  /* Crosshatch + sunburst opacities (kept here so designers can tune) */
+  --crosshatch-opacity: 0.045;
+  --grain-opacity: 0.06;
+}
+
+/* ─────────────────────────────────────────────────────────────────────
+   Base layer — body, headings, links
+   ───────────────────────────────────────────────────────────────────── */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-obsidian);
+    color: var(--color-cream);
+    font-family: var(--font-josefin), ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    line-height: 1.65;
+    /* Layered diagonal crosshatch + grain. See utility classes below for opacity tuning. */
+    position: relative;
+  }
+
+  /* Diagonal crosshatch — Art Deco signature texture */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background-image:
+      repeating-linear-gradient(
+        45deg,
+        rgba(212, 175, 55, var(--crosshatch-opacity)) 0,
+        rgba(212, 175, 55, var(--crosshatch-opacity)) 1px,
+        transparent 1px,
+        transparent 14px
+      ),
+      repeating-linear-gradient(
+        -45deg,
+        rgba(212, 175, 55, var(--crosshatch-opacity)) 0,
+        rgba(212, 175, 55, var(--crosshatch-opacity)) 1px,
+        transparent 1px,
+        transparent 14px
+      );
+  }
+
+  /* Grain overlay — subtle film-like noise for vintage tactility */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: var(--grain-opacity);
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1   0 0 0 0 1   0 0 0 0 1   0 0 0 0.6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    mix-blend-mode: overlay;
+  }
+
+  /* Ensure all page content renders above the textures */
+  main, header, footer, nav, section {
+    position: relative;
+    z-index: 1;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-marcellus), Georgia, serif;
+    font-weight: 400;
+    color: var(--color-cream);
+    letter-spacing: 0.02em;
+  }
+
+  ::selection {
+    background: var(--color-gold);
+    color: var(--color-obsidian);
+  }
+
+  /* Custom scrollbar — gold rail on obsidian track */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--color-obsidian);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-gold-dark);
+    border: 2px solid var(--color-obsidian);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-gold);
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────────
+   Component utilities — reusable Art Deco patterns
+   ───────────────────────────────────────────────────────────────────── */
+@layer components {
+  /* The hero sunburst — radial gold rays from top-center */
+  .deco-sunburst {
+    background-image:
+      radial-gradient(
+        ellipse 80% 60% at 50% 0%,
+        rgba(212, 175, 55, 0.18) 0%,
+        rgba(212, 175, 55, 0.06) 35%,
+        transparent 70%
+      );
+  }
+
+  /* Stepped (ziggurat) corners using clip-path. Apply to cards. */
+  .deco-stepped {
+    clip-path: polygon(
+      0 8px, 8px 8px, 8px 0,
+      calc(100% - 8px) 0, calc(100% - 8px) 8px, 100% 8px,
+      100% calc(100% - 8px), calc(100% - 8px) calc(100% - 8px),
+      calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 8px),
+      0 calc(100% - 8px)
+    );
+  }
+
+  /* Subtle text glow — for hero displays */
+  .deco-text-glow {
+    text-shadow: 0 0 24px rgba(212, 175, 55, 0.35);
+  }
+
+  /* Metallic gold sheen for buttons/borders */
+  .deco-metal-gradient {
+    background: linear-gradient(
+      135deg,
+      var(--color-gold-light) 0%,
+      var(--color-gold) 45%,
+      var(--color-gold-dark) 100%
+    );
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────────
+   Reduced-motion respect
+   ───────────────────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
